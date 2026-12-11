@@ -1,0 +1,21 @@
+[project]
+name = "spendkit"
+version = "0.1.0"
+description = "支出合规 MCP Server：把三方匹配、条款引用、制度检索发布为只读工具"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+spendkit = "spendkit.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["src"]
