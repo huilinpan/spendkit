@@ -131,3 +131,42 @@ def test_client_is_reusable_across_calls() -> None:
     client.initialize()
     for _ in range(3):
         assert client.call_tool("normalize_money", {"text": "1,200元"})["structuredContent"]["amount"] == "1200.00"
+
+
+# ---------------------------------------------------------------- 模型配置
+
+
+def test_providers_are_openai_compatible() -> None:
+    from spendkit.toolagent import PROVIDERS
+
+    for name, cfg in PROVIDERS.items():
+        assert cfg.name == name
+        assert cfg.base_url.startswith("https://")
+        assert not cfg.base_url.endswith("/chat/completions"), "base_url 只到版本前缀"
+        assert cfg.model and cfg.key_envs
+
+
+def test_build_model_reads_env(monkeypatch) -> None:
+    from spendkit.toolagent import build_model
+
+    monkeypatch.setenv("ZHIPU_API_KEY", "fake-key")
+    model = build_model("glm")
+    assert model.available() is True
+    assert model.name == "glm-5.4"
+
+
+def test_build_model_without_key_is_unavailable(monkeypatch) -> None:
+    from spendkit.toolagent import PROVIDERS, build_model
+
+    for env in PROVIDERS["glm"].key_envs:
+        monkeypatch.delenv(env, raising=False)
+    assert build_model("glm").available() is False
+
+
+def test_unknown_provider_raises() -> None:
+    import pytest
+
+    from spendkit.toolagent import build_model
+
+    with pytest.raises(ValueError):
+        build_model("nope")

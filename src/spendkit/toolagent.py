@@ -2,7 +2,8 @@
 
 这个模块只做三件事，保持薄：
 1. `to_openai_tools()`：把 MCP 的 `inputSchema` 转成 OpenAI function 格式；
-2. `ModelClient` 协议 + DeepSeek 实现（stdlib urllib，零依赖）；
+2. `OpenAICompatModel` + `PROVIDERS`：任意 OpenAI 兼容端点（DeepSeek / 智谱 GLM …），
+   全部走 stdlib urllib，零依赖；
 3. `AgentLoop`：模型要调工具就执行、把结果回填，直到给出最终回答。
 
 **评测直接复用 `decide()`**——只让模型做"选哪个工具、传什么参数"这一步，
@@ -13,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
@@ -60,22 +62,61 @@ class ModelClient(Protocol):
     def complete(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None = None) -> ModelReply: ...
 
 
-class DeepSeekModel:
-    """OpenAI 兼容接口。用 urllib 实现，避免给项目引入 HTTP 依赖。"""
+# ---------------------------------------------------------------- 模型
+
+
+@dataclass(frozen=True)
+class ProviderConfig:
+    """一个 OpenAI 兼容端点。新增模型只需往 PROVIDERS 里加一行。"""
+
+    name: str
+    base_url: str
+    model: str
+    key_envs: tuple[str, ...]
+
+
+PROVIDERS: dict[str, ProviderConfig] = {
+    "deepseek": ProviderConfig(
+        name="deepseek",
+        base_url="https://api.deepseek.com",
+        model="deepseek-chat",
+        key_envs=("DEEPSEEK_API_KEY", "LLM_API_KEY"),
+    ),
+    "glm": ProviderConfig(
+        name="glm",
+        base_url="https://open.bigmodel.cn/api/paas/v4",
+        model="glm-5.4",
+        key_envs=("ZHIPU_API_KEY", "GLM_API_KEY", "LLM_API_KEY"),
+    ),
+    # 便宜档：同一平台的小模型，用于"强弱模型"对照
+    "glm-flash": ProviderConfig(
+        name="glm-flash",
+        base_url="https://open.bigmodel.cn/api/paas/v4",
+        model="glm-4-flash",
+        key_envs=("ZHIPU_API_KEY", "GLM_API_KEY", "LLM_API_KEY"),
+    ),
+}
+
+
+class OpenAICompatModel:
+    """最小 OpenAI 兼容客户端：一次 POST，处理 tool_calls 与重试。"""
 
     def __init__(
         self,
-        api_key: str | None = None,
-        base_url: str | None = None,
-        model: str = "deepseek-chat",
+        base_url: str,
+        model: str,
+        api_key: str = "",
+        *,
         temperature: float = 0.0,
-        timeout: float = 30.0,
+        timeout: float = 60.0,
+        max_retries: int = 3,
     ) -> None:
-        self._key = api_key or os.environ.get("LLM_API_KEY") or os.environ.get("DEEPSEEK_API_KEY") or ""
-        self._base = (base_url or os.environ.get("LLM_BASE_URL") or "https://api.deepseek.com").rstrip("/")
+        self._base = base_url.rstrip("/")
         self._model = model
+        self._key = api_key
         self._temperature = temperature
         self._timeout = timeout
+        self._max_retries = max_retries
         self.name = model
 
     def available(self) -> bool:
@@ -83,22 +124,36 @@ class DeepSeekModel:
 
     def complete(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None = None) -> ModelReply:
         if not self._key:
-            raise RuntimeError("未配置 LLM_API_KEY")
+            raise RuntimeError(f"{self._model} 未配置 API key")
+
         payload: dict[str, Any] = {"model": self._model, "messages": messages, "temperature": self._temperature}
         if tools:
             payload["tools"] = tools
             payload["tool_choice"] = "auto"
-        request = urllib.request.Request(
-            f"{self._base}/chat/completions",
-            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-            headers={"Authorization": f"Bearer {self._key}", "Content-Type": "application/json"},
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(request, timeout=self._timeout) as resp:  # noqa: S310
-                data = json.loads(resp.read().decode("utf-8"))
-        except urllib.error.HTTPError as exc:  # 把服务端错误原样抛，评测脚本会记账
-            raise RuntimeError(f"HTTP {exc.code}: {exc.read().decode('utf-8', 'ignore')[:200]}") from exc
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        headers = {"Authorization": f"Bearer {self._key}", "Content-Type": "application/json"}
+
+        last_error: Exception | None = None
+        for attempt in range(self._max_retries):
+            request = urllib.request.Request(f"{self._base}/chat/completions", data=body, headers=headers, method="POST")
+            try:
+                with urllib.request.urlopen(request, timeout=self._timeout) as resp:  # noqa: S310
+                    data = json.loads(resp.read().decode("utf-8"))
+                break
+            except urllib.error.HTTPError as exc:
+                detail = exc.read().decode("utf-8", "replace")[:200]
+                last_error = RuntimeError(f"HTTP {exc.code}: {detail}")
+                # 429/5xx 值得重试；4xx 其余（鉴权、模型名错）立即失败
+                if exc.code == 429 or exc.code >= 500:
+                    time.sleep(min(2**attempt, 4))
+                    continue
+                raise last_error from exc
+            except (urllib.error.URLError, TimeoutError) as exc:
+                last_error = RuntimeError(f"网络错误：{exc}")
+                time.sleep(min(2**attempt, 4))
+                continue
+        else:
+            raise last_error or RuntimeError("请求失败")
 
         message = data["choices"][0]["message"]
         calls = tuple(
@@ -106,6 +161,19 @@ class DeepSeekModel:
             for c in message.get("tool_calls", []) or []
         )
         return ModelReply(text=message.get("content") or "", tool_calls=calls, raw=data)
+
+
+def build_model(provider: str) -> OpenAICompatModel:
+    """按名字装配模型；key 从环境变量读，绝不写进代码。"""
+    if provider not in PROVIDERS:
+        raise ValueError(f"未知 provider：{provider}，可选 {sorted(PROVIDERS)}")
+    cfg = PROVIDERS[provider]
+    key = next((os.environ[e] for e in cfg.key_envs if os.environ.get(e)), "")
+    return OpenAICompatModel(cfg.base_url, cfg.model, key)
+
+
+# 向后兼容：旧脚本里 import 过这个名字
+DeepSeekModel = OpenAICompatModel
 
 
 # ---------------------------------------------------------------- 循环
@@ -142,7 +210,6 @@ class AgentLoop:
             if not reply.tool_calls:
                 return {"answer": reply.text, "trace": trace, "steps": len(trace)}
 
-            # 记录并回填（OpenAI 要求 assistant 的 tool_calls 原样带回）
             messages.append(
                 {
                     "role": "assistant",

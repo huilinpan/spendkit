@@ -4,7 +4,7 @@
 
 [![Python](https://img.shields.io/badge/python-3.12-blue)]()
 [![deps](https://img.shields.io/badge/dependencies-0-brightgreen)]()
-[![tests](https://img.shields.io/badge/tests-94%20passed-brightgreen)]()
+[![tests](https://img.shields.io/badge/tests-98%20passed-brightgreen)]()
 [![MCP](https://img.shields.io/badge/MCP-2025--06--18-purple)]()
 
 ---
@@ -142,21 +142,34 @@ print(client.call_tool("match_three_way", {"case_id": "CASE-002"})["content"][0]
 
 ## 评测：工具描述到底值多少
 
-同一批意图、同一个模型（deepseek-chat，temperature=0），**只改 `description` 字段**：
+同一批意图、同一套工具，**只改 `description` 字段**，跑两个模型（temperature=0）：
+
+**deepseek-chat**
 
 | 意图集 | v0 无描述 | v1 名词解释 | v2 使用说明 |
 |---|---:|---:|---:|
 | 基准集（50 条，意图明确） | 100% | 98% | 100% |
-| 难例集（28 条，意图模糊） | **64.3%** | **75.0%** | 71.4% |
+| 难例集（28 条，意图模糊） | 64.3% | **75.0%** | 71.4% |
 
-**结论（与最初假设相反）**：
+**glm-5.4（旗舰）**
 
-1. 基准集三档都在天花板——工具名本身已经把语义说清楚，**这套意图测不出描述质量**；
-2. 难例集上"有没有描述"是可测的（+10.7pt）；
-3. 但"描述写得多细"测不出差别（75.0% → 71.4%，28 条里差 1 条）——
-   **描述的价值在"从无到有"，不在"从简到繁"**。
+| 意图集 | v0 无描述 | v1 名词解释 | v2 使用说明 |
+|---|---:|---:|---:|
+| 基准集（50 条，意图明确） | 94.0% | 96.0% | 96.0% |
+| 难例集（28 条，意图模糊） | 67.9% | 71.4% | **75.0%** |
 
-详细过程见 [工具描述评测](docs/工具描述评测.md)，包含 5 轮迭代和两次自我推翻。
+**结论**：
+
+1. **难例集上，两个模型的"描述总增益"完全一致：+7.1 pt**（v2−v0）——
+   描述确实有用，而且这个结论不依赖换哪个模型；
+2. **但增益的形态不同**：deepseek 在 v1 就一步到位（+10.7），glm 是逐级上升（+3.6 / +3.6）。
+   所以"哪一版描述最好"是模型相关的，不能一概而论；
+3. **基准集上旗舰模型反而更差**（glm-5.4 94–96% vs deepseek-chat 100%）——
+   在"选工具"这个窄任务上，贵不等于准；
+4. 基准集接近天花板，说明**意图明确时描述是冗余的**——工具名本身已经把语义说清了。
+
+详细过程见 [工具描述评测](docs/工具描述评测.md)（5 轮迭代、两次自我推翻）与
+[跨模型对照](docs/跨模型对照.md)。
 
 ## 一个真实 bug（写在这里因为它是这套设计的存在理由）
 
@@ -196,8 +209,13 @@ PYTHONPATH=src python -m pytest -q
 # 2) 协议冒烟（不需要客户端）
 PYTHONPATH=src python scripts/smoke.py
 
-# 3) 描述评测（需要 LLM_API_KEY；--dry-run 只验证链路）
+# 3) 描述评测（--dry-run 只验证链路，不花钱）
 PYTHONPATH=src python eval/run_eval.py --dry-run
+
+# 4) 真跑：任选一个 provider（需对应环境变量）
+PYTHONPATH=src python eval/run_eval.py --provider deepseek    # DEEPSEEK_API_KEY
+PYTHONPATH=src python eval/run_eval.py --provider glm         # ZHIPU_API_KEY（glm-5.4）
+PYTHONPATH=src python eval/compare_models.py deepseek glm     # 生成跨模型对照
 ```
 
 ## 局限（诚实版）

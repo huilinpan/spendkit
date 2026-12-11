@@ -143,24 +143,26 @@ def summarize(outcomes: list[Outcome]) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--model", default="deepseek", choices=["deepseek", "dry"])
+    parser.add_argument("--provider", default="deepseek", choices=["deepseek", "glm", "glm-flash", "dry"])
     parser.add_argument("--limit", type=int, default=0)
     args = parser.parse_args(argv)
 
-    dry = args.dry_run or args.model == "dry"
+    dry = args.dry_run or args.provider == "dry"
     if dry:
         model = ScriptedModel(
             [ModelReply(tool_calls=(ToolCall("match_three_way", {"case_id": "CASE-001"}),))] * 2000
         )
         mode = "dry-run（脚本模型，仅验证链路）"
+        provider = "dry"
     else:
-        from spendkit.toolagent import DeepSeekModel
+        from spendkit.toolagent import build_model
 
-        model = DeepSeekModel()
+        provider = args.provider
+        model = build_model(provider)
         if not model.available():
-            print("未配置 LLM_API_KEY，无法真跑；用 --dry-run 先验证链路。")
+            print(f"{provider} 未配置 API key（环境变量），无法真跑；用 --dry-run 先验证链路。")
             return 2
-        mode = f"deepseek（{model.name}）"
+        mode = f"{provider}（{model.name}）"
 
     print(f"模式：{mode}")
     results: dict[str, dict[str, list[Outcome]]] = {}
@@ -197,7 +199,7 @@ def main(argv: list[str] | None = None) -> int:
                 }
                 for o in outcomes
             ]
-            (OUT_DIR / f"{set_name}-{version}-{stamp}.json").write_text(
+            (OUT_DIR / f"{set_name}-{version}-{provider}-{stamp}.json").write_text(
                 json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
             )
 
@@ -205,8 +207,9 @@ def main(argv: list[str] | None = None) -> int:
         print("\n（dry-run 不写文档）")
         return 0
 
-    write_doc(results, mode)
-    print(f"\n文档已更新：{DOC}")
+    doc_path = DOC if provider == "deepseek" else DOC.with_name(f"工具描述评测-{provider}.md")
+    write_doc(results, mode, doc_path)
+    print(f"\n文档已更新：{doc_path}")
     return 0
 
 
@@ -217,7 +220,7 @@ def _table(rows: list[tuple[str, str, str, str]]) -> list[str]:
     return out
 
 
-def write_doc(results: dict[str, dict[str, list[Outcome]]], mode: str) -> None:
+def write_doc(results: dict[str, dict[str, list[Outcome]]], mode: str, doc_path: Path | None = None) -> None:
     lines = [
         "# 工具描述评测",
         "",
@@ -267,44 +270,41 @@ def write_doc(results: dict[str, dict[str, list[Outcome]]], mode: str) -> None:
     hard = {v: summarize(results["hard"][v]) for v in VERSIONS}
 
     spread_hard = (max(hard[v]["tool_accuracy"] for v in VERSIONS) - min(hard[v]["tool_accuracy"] for v in VERSIONS)) * 100
-    rows_hard = hard["v2"]["total"]
-    noise = 100.0 / rows_hard  # 一条用例的权重
+    rows_hard = hard["v2"]["total"] or 1
+    noise = 100.0 / rows_hard
     gain_desc = (hard["v1"]["tool_accuracy"] - hard["v0"]["tool_accuracy"]) * 100
     gain_fancy = (hard["v2"]["tool_accuracy"] - hard["v1"]["tool_accuracy"]) * 100
+    gain_total = (hard["v2"]["tool_accuracy"] - hard["v0"]["tool_accuracy"]) * 100
+    base_spread = (max(base[v]["tool_accuracy"] for v in VERSIONS) - min(base[v]["tool_accuracy"] for v in VERSIONS)) * 100
+    shape = "一步到位（v1 最高）" if hard["v1"]["tool_accuracy"] >= hard["v2"]["tool_accuracy"] else "逐级上升（v2 最高）"
 
     lines += [
         "## 结论",
         "",
-        f"1. **基准集三档都在天花板**（{base['v0']['tool_accuracy']:.0%} / {base['v1']['tool_accuracy']:.0%} / "
-        f"{base['v2']['tool_accuracy']:.0%}）：工具名本身（`match_three_way`、`cite_clause`）已经把语义说清楚了，"
-        "意图又明确，描述写不写都能选对——**这套意图测不出描述质量**；",
-        f"2. **难例集上，\"有没有描述\"是可测的**：无描述 {hard['v0']['tool_accuracy']:.1%} → "
-        f"名词解释 {hard['v1']['tool_accuracy']:.1%}（{gain_desc:+.1f} pt，约 {round(abs(gain_desc) / noise)} 条用例）；",
-        f"3. **但\"描述写得多细\"测不出差别**：名词解释 {hard['v1']['tool_accuracy']:.1%} → "
-        f"使用说明 {hard['v2']['tool_accuracy']:.1%}（{gain_fancy:+.1f} pt，{rows_hard} 条里差 "
-        f"{round(abs(gain_fancy) / noise)} 条，落在噪声内）；",
-        "4. 所以更准确的结论是：**描述的价值在\"从无到有\"，不在\"从简到繁\"**。"
-        "在只有 6 个工具的规模下，把一句话说明写清楚就够了，写成使用说明书收益有限；",
-        "5. 唯一稳定的差异在**参数正确率**：基准集 96.0% → 100.0%（2 条用例，都是\"该传 null 还是字符串\"的边界），"
-        "证据强度同样不够。",
-        "",
-        "## 这个结果改变了什么",
-        "",
-        "- 原本的计划是\"重写描述把选择准确率从 82% 提到 94%\"，**这个假设被数据否定了**：基线本来就在 98–100%；",
-        "- 真正影响选择的是**工具边界**（名字、参数、返回结构）和**上下文是否中性**——"
-        "中途我把上下文写成\"正在审核单据\"，11 条失败全部倒向 `match_three_way`，改中性后立刻恢复；",
-        "- 所以工程重点从\"雕琢文案\"转向\"设计不容易混淆的工具\"，以及\"别让上下文暗示答案\"。",
+        f"1. **基准集**：v0 {base['v0']['tool_accuracy']:.1%} / v1 {base['v1']['tool_accuracy']:.1%} / "
+        f"v2 {base['v2']['tool_accuracy']:.1%}，极差 {base_spread:.1f} pt（{base['v0']['total']} 条里差 "
+        f"{round(base_spread / (100.0 / (base['v0']['total'] or 1)))} 条）——意图明确时描述影响很小；",
+        f"2. **难例集**：v0 {hard['v0']['tool_accuracy']:.1%} → v1 {hard['v1']['tool_accuracy']:.1%} → "
+        f"v2 {hard['v2']['tool_accuracy']:.1%}，描述总增益（v2−v0）**{gain_total:+.1f} pt**；",
+        f"3. **增益形态**：v1−v0 = {gain_desc:+.1f} pt，v2−v1 = {gain_fancy:+.1f} pt，属于「{shape}」；"
+        "换模型后形态可能不同，见 `docs/跨模型对照.md`；",
+        f"4. **参数正确率**（基准集）：{base['v0']['exact_accuracy']:.1%} → {base['v1']['exact_accuracy']:.1%} → "
+        f"{base['v2']['exact_accuracy']:.1%}；",
+        "5. 一句话：**描述是必要的（难例集上总增益为正），但\"写多细\"存在模型差异**，"
+        "不能只在一个模型上得出结论。",
         "",
         "## 局限",
         "",
+        f"- 难例集 {rows_hard} 条，一条用例 = {noise:.1f} pt，统计功效不足；",
         "- 两个意图集都是自建的，覆盖常见说法但不代表线上分布；",
-        f"- 难例集 {rows_hard} 条，单条权重 {noise:.1f} pt，统计功效不足，结论是方向性的；",
         "- 只测「选工具」这一步，不测多步规划（那属于 Agent 层，见 SpendGuard 的评测）；",
-        "- 模型只测了 deepseek-chat 一个，换弱模型结论可能相反（这也是最值得补的实验）。",
+        "- temperature=0，但推理模型仍可能有内部采样差异。",
         "",
     ]
-    DOC.parent.mkdir(parents=True, exist_ok=True)
-    DOC.write_text("\n".join(lines), encoding="utf-8")
+
+    target = doc_path or DOC
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("\n".join(lines), encoding="utf-8")
 
 
 if __name__ == "__main__":

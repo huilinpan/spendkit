@@ -1,0 +1,41 @@
+[
+  {
+    "id": "H01",
+    "text": "这单能付吗",
+    "expected_tool": "match_three_way",
+    "expected_args": {},
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "H02",
+    "text": "帮我看看有没有问题",
+    "expected_tool": "match_three_way",
+    "expected_args": {},
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "H03",
+    "text": "差多少钱",
+    "expected_tool": "match_three_way",
+    "expected_args": {},
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  }
+]
