@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import json
 import os
+import urllib.error
+import urllib.request
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -140,3 +142,62 @@ class MCPClientError(RuntimeError):
         super().__init__(f"[{code}] {message}")
         self.code = code
         self.message = message
+
+
+class HTTPTransport:
+    """Streamable HTTP 传输：POST 单端点，服务端用 Mcp-Session-Id 维持会话。"""
+
+    def __init__(self, url: str, token: str = "demo", timeout: float = 30.0) -> None:
+        self._url = url
+        self._token = token
+        self._timeout = timeout
+        self._session: str | None = None
+
+    def send(self, message: dict[str, Any]) -> dict[str, Any]:
+        headers = {
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+            "Authorization": f"Bearer {self._token}",
+        }
+        if self._session:
+            headers["Mcp-Session-Id"] = self._session
+        request = urllib.request.Request(
+            self._url,
+            data=json.dumps(message, ensure_ascii=False).encode("utf-8"),
+            headers=headers,
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=self._timeout) as resp:  # noqa: S310
+                session = resp.headers.get("Mcp-Session-Id")
+                if session:
+                    self._session = session
+                raw = resp.read().decode("utf-8", "replace")
+                ctype = resp.headers.get("Content-Type", "")
+        except urllib.error.HTTPError as exc:
+            raw = exc.read().decode("utf-8", "replace")
+            return json.loads(raw) if raw.strip() else {"error": {"code": exc.code, "message": exc.reason}}
+
+        if not raw.strip():
+            return {"jsonrpc": "2.0", "id": message.get("id"), "result": {}}
+        if "text/event-stream" in ctype:
+            for line in raw.splitlines():
+                if line.startswith("data:"):
+                    return json.loads(line[len("data:") :].strip())
+            raise RuntimeError("SSE 响应里没有 data 行")
+        return json.loads(raw)
+
+    def close(self) -> None:
+        if not self._session:
+            return
+        request = urllib.request.Request(
+            self._url,
+            headers={"Mcp-Session-Id": self._session, "Authorization": f"Bearer {self._token}"},
+            method="DELETE",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=self._timeout):  # noqa: S310
+                pass
+        except urllib.error.HTTPError:  # pragma: no cover - 关闭失败不影响主流程
+            pass
+        self._session = None

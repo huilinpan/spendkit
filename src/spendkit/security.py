@@ -14,6 +14,7 @@ import hashlib
 import json
 import time
 from collections import defaultdict, deque
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -23,6 +24,9 @@ from .protocol import RATE_LIMITED, UNAUTHORIZED, RPCError
 from .registry import ToolSpec
 
 DEMO_TOKEN = "demo"
+
+# 当前请求的令牌：stdio 一次性设置，HTTP 每个请求设置（线程各自持有上下文）
+CURRENT_TOKEN: ContextVar[str | None] = ContextVar("spendkit_token", default=None)
 Guard = Callable[[ToolSpec, dict[str, Any]], None]
 
 
@@ -113,7 +117,7 @@ def build_guard(
 
     def guard(spec: ToolSpec, args: dict[str, Any]) -> None:
         started = time.perf_counter()
-        principal = authenticator.resolve(token)
+        principal = authenticator.resolve(CURRENT_TOKEN.get() or token)
 
         if not principal.can(spec.scopes):
             auditor.record(

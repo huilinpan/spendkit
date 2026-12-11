@@ -4,7 +4,7 @@
 
 [![Python](https://img.shields.io/badge/python-3.12-blue)]()
 [![deps](https://img.shields.io/badge/dependencies-0-brightgreen)]()
-[![tests](https://img.shields.io/badge/tests-82%20passed-brightgreen)]()
+[![tests](https://img.shields.io/badge/tests-94%20passed-brightgreen)]()
 [![MCP](https://img.shields.io/badge/MCP-2025--06--18-purple)]()
 
 ---
@@ -25,7 +25,7 @@
 | 每个 Agent 各自接一套 API | N 个 Agent × M 个数据源 |
 | **发布成 MCP server** | **写一次，Claude / Cline / Cherry Studio / 自己的 Agent 都能接** |
 
-## 30 秒接入
+## 30 秒接入（stdio，默认）
 
 把下面这段加进客户端的 MCP 配置（Cline、Cherry Studio、Trae、Claude Desktop 通用）：
 
@@ -61,6 +61,54 @@ CASE-002：不可付款（建议 reject），发现 6 项问题：
 - [block] duplicate_payment：发票重复申请
 - [block] payee_mismatch：收款账户与合同约定不符（重点风控项）
 ```
+
+## 也可以跑 HTTP（Streamable HTTP）
+
+stdio 适合本地客户端拉起；要让**多个客户端共享一个服务**（或部署到服务器），用 HTTP：
+
+```bash
+PYTHONPATH=src python -m spendkit --http --port 8080 --token demo
+```
+
+```bash
+# 健康检查
+curl http://127.0.0.1:8080/health
+
+# initialize（响应头里有 Mcp-Session-Id）
+curl -s -D- -X POST http://127.0.0.1:8080/mcp \
+  -H "Authorization: Bearer demo" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{}}}'
+
+# 带上会话调用工具
+curl -s -X POST http://127.0.0.1:8080/mcp \
+  -H "Authorization: Bearer demo" \
+  -H "Mcp-Session-Id: <上一步返回的值>" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"match_three_way","arguments":{"case_id":"CASE-002"}}}'
+```
+
+| 行为 | 实现 |
+|---|---|
+| 端点 | 单端点 `/mcp`（+ `/health`） |
+| 响应格式 | `Accept` 含 `text/event-stream` 时回 SSE，否则回 JSON |
+| 会话 | `initialize` 下发 `Mcp-Session-Id`，后续请求必须带回 |
+| 纯通知 | `202 Accepted` + 空体 |
+| 结束会话 | `DELETE /mcp` |
+| `GET /mcp` | 返回 `405`（本服务不做服务端主动推送） |
+| 鉴权 | `Authorization: Bearer <token>`，缺失/错误 → `401` + `WWW-Authenticate` |
+
+Python 客户端（自带 `HTTPTransport`）：
+
+```python
+from spendkit.client import HTTPTransport, MCPClient
+
+client = MCPClient(HTTPTransport("http://127.0.0.1:8080/mcp", token="demo"))
+client.initialize()
+print(client.call_tool("match_three_way", {"case_id": "CASE-002"})["content"][0]["text"])
+```
+
+> 实测输出：`session: 6884790daab4 … server: spendkit` / `tools: 6` / `不可付款（建议 reject），发现 6 项问题`
 
 ## 工具（6 个，全部只读）
 
@@ -158,7 +206,7 @@ PYTHONPATH=src python eval/run_eval.py --dry-run
 |---|---|
 | 业务判定是精简版 | 7 条检查，完整版 15 类在 SpendGuard |
 | 发票查验是 mock | 真实实现应接税务接口 |
-| 只有 stdio 传输 | HTTP 传输（Streamable HTTP）未实现 |
+| 没有 OAuth 发现 | 现在是静态令牌，生产需要接入授权服务器 |
 | 意图集自建 | 50 + 28 条，不代表线上分布；难例集仅 28 条，统计功效不足 |
 | 只测了一个模型 | 换弱模型结论可能相反——这是最值得补的实验 |
 
