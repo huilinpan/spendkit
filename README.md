@@ -1,3 +1,9 @@
+> **已归档（2026.12）**：本项目已合并进 **[SpendGuard](https://github.com/huilinpan/spendguard)** 的 `src/spendguard/mcp/`。
+>
+> 合并原因：SpendKit 的业务判定是 SpendGuard 的精简复刻，两套逻辑并存会带来口径漂移风险；
+> 合并后工具直接调用真引擎（15 类异常 + 三套评测），并删除了底层是假数据的 `check_budget` / `verify_invoice`。
+>
+> 本仓库保留完整历史、协议层实现与那轮"工具描述对照实验"，作为过程记录。
 # SpendKit
 
 **把「支出合规审核」发布成一个标准 MCP Server：6 个只读工具，任何 MCP 客户端都能接。**
