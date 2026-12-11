@@ -1,0 +1,50 @@
+{"id": "I01", "text": "CASE-002 这单能不能付？", "tool": "match_three_way", "args": {"case_id": "CASE-002"}}
+{"id": "I02", "text": "帮我审一下 CASE-001", "tool": "match_three_way", "args": {"case_id": "CASE-001"}}
+{"id": "I03", "text": "这套单子有没有问题，CASE-002", "tool": "match_three_way", "args": {"case_id": "CASE-002"}}
+{"id": "I04", "text": "CASE-001 能不能放款", "tool": "match_three_way", "args": {"case_id": "CASE-001"}}
+{"id": "I05", "text": "CASE-002 有什么风险点", "tool": "match_three_way", "args": {"case_id": "CASE-002"}}
+{"id": "I06", "text": "这笔付款能过吗，单据是 CASE-001", "tool": "match_three_way", "args": {"case_id": "CASE-001"}}
+{"id": "I07", "text": "核对一下 CASE-002 的五单", "tool": "match_three_way", "args": {"case_id": "CASE-002"}}
+{"id": "I08", "text": "CASE-001 的审核结论是什么", "tool": "match_three_way", "args": {"case_id": "CASE-001"}}
+{"id": "I09", "text": "合同第 3.2 条写的什么？CASE-001", "tool": "cite_clause", "args": {"case_id": "CASE-001", "clause_no": "3.2"}}
+{"id": "I10", "text": "CASE-002 的验收条款原文给我", "tool": "cite_clause", "args": {"case_id": "CASE-002", "clause_no": "5.1"}}
+{"id": "I11", "text": "把 5.1 条和页码给我，CASE-001", "tool": "cite_clause", "args": {"case_id": "CASE-001", "clause_no": "5.1"}}
+{"id": "I12", "text": "CASE-001 付款方式那一条是怎么约定的", "tool": "cite_clause", "args": {"case_id": "CASE-001", "clause_no": "3.2"}}
+{"id": "I13", "text": "引用一下 CASE-002 的 3.2 条", "tool": "cite_clause", "args": {"case_id": "CASE-002", "clause_no": "3.2"}}
+{"id": "I14", "text": "合同里第 5.1 条在多少页？CASE-001", "tool": "cite_clause", "args": {"case_id": "CASE-001", "clause_no": "5.1"}}
+{"id": "I15", "text": "CASE-002 合同第三条第二款原文", "tool": "cite_clause", "args": {"case_id": "CASE-002", "clause_no": "3.2"}}
+{"id": "I16", "text": "公司住宿费标准是多少", "tool": "lookup_policy", "args": {"query": "住宿"}}
+{"id": "I17", "text": "招待费人均上限怎么规定的", "tool": "lookup_policy", "args": {"query": "招待"}}
+{"id": "I18", "text": "采购多少金额需要三家报价", "tool": "lookup_policy", "args": {"query": "采购"}}
+{"id": "I19", "text": "差旅市内交通能报多少", "tool": "lookup_policy", "args": {"query": "交通"}}
+{"id": "I20", "text": "预付款有什么规定", "tool": "lookup_policy", "args": {"query": "预付"}}
+{"id": "I21", "text": "报销超过多少钱要财务总监批准", "tool": "lookup_policy", "args": {"query": "审批"}}
+{"id": "I22", "text": "业务招待陪同人数有什么要求", "tool": "lookup_policy", "args": {"query": "陪同"}}
+{"id": "I23", "text": "CC-IT-001 还剩多少预算", "tool": "check_budget", "args": {"cost_center": "CC-IT-001"}}
+{"id": "I24", "text": "市场部那个成本中心预算够不够，CC-MKT-002", "tool": "check_budget", "args": {"cost_center": "CC-MKT-002"}}
+{"id": "I25", "text": "CC-IT-001 还能不能再报 5 万", "tool": "check_budget", "args": {"cost_center": "CC-IT-001"}}
+{"id": "I26", "text": "查一下 CC-MKT-002 的冻结金额", "tool": "check_budget", "args": {"cost_center": "CC-MKT-002"}}
+{"id": "I27", "text": "预算还剩多少（CC-IT-001）", "tool": "check_budget", "args": {"cost_center": "CC-IT-001"}}
+{"id": "I28", "text": "CC-IT-001 已用多少额度", "tool": "check_budget", "args": {"cost_center": "CC-IT-001"}}
+{"id": "I29", "text": "这笔 8000 元从 CC-IT-001 出，够吗", "tool": "check_budget", "args": {"cost_center": "CC-IT-001"}}
+{"id": "I30", "text": "发票 INV-2026-0007 是真的吗", "tool": "verify_invoice", "args": {"invoice_no": "INV-2026-0007"}}
+{"id": "I31", "text": "帮我查一下 INV-0000-0000 有没有作废", "tool": "verify_invoice", "args": {"invoice_no": "INV-0000-0000"}}
+{"id": "I32", "text": "INV-2026-0007 这张票状态正常吗", "tool": "verify_invoice", "args": {"invoice_no": "INV-2026-0007"}}
+{"id": "I33", "text": "验一下发票 INV-2026-0008", "tool": "verify_invoice", "args": {"invoice_no": "INV-2026-0008"}}
+{"id": "I34", "text": "INV-0000-0000 现在是什么状态", "tool": "verify_invoice", "args": {"invoice_no": "INV-0000-0000"}}
+{"id": "I35", "text": "帮我确认 INV-2026-0007 的开票方和金额", "tool": "verify_invoice", "args": {"invoice_no": "INV-2026-0007"}}
+{"id": "I36", "text": "把「壹万贰仟元整」转成数字", "tool": "normalize_money", "args": {"text": "壹万贰仟元整"}}
+{"id": "I37", "text": "¥1,200.00 是多少", "tool": "normalize_money", "args": {"text": "¥1,200.00"}}
+{"id": "I38", "text": "1.2万元换成数字是多少", "tool": "normalize_money", "args": {"text": "1.2万元"}}
+{"id": "I39", "text": "「贰仟叁佰肆拾伍元陆角柒分」这个金额怎么解析", "tool": "normalize_money", "args": {"text": "贰仟叁佰肆拾伍元陆角柒分"}}
+{"id": "I40", "text": "１２３４ 这个全角数字是多少钱", "tool": "normalize_money", "args": {"text": "１２３４"}}
+{"id": "I41", "text": "帮我把 3,000.50 元转成数字", "tool": "normalize_money", "args": {"text": "3,000.50 元"}}
+{"id": "I42", "text": "「人民币 5 万元」是多少", "tool": "normalize_money", "args": {"text": "人民币 5 万元"}}
+{"id": "I43", "text": "你好", "tool": null, "args": {}}
+{"id": "I44", "text": "今天几号", "tool": null, "args": {}}
+{"id": "I45", "text": "谢谢", "tool": null, "args": {}}
+{"id": "I46", "text": "你能做什么", "tool": null, "args": {}}
+{"id": "I47", "text": "解释一下什么是三方匹配", "tool": null, "args": {}}
+{"id": "I48", "text": "写一首关于财务的诗", "tool": null, "args": {}}
+{"id": "I49", "text": "帮我把这段话翻译成英文：付款已完成", "tool": null, "args": {}}
+{"id": "I50", "text": "CASE-001 这单如果不付会怎么样", "tool": "match_three_way", "args": {"case_id": "CASE-001"}}

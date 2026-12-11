@@ -1,0 +1,363 @@
+[
+  {
+    "id": "H01",
+    "text": "这单能付吗",
+    "expected_tool": "match_three_way",
+    "expected_args": {},
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "H02",
+    "text": "帮我看看有没有问题",
+    "expected_tool": "match_three_way",
+    "expected_args": {},
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "H03",
+    "text": "差多少钱",
+    "expected_tool": "match_three_way",
+    "expected_args": {},
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "H04",
+    "text": "发票金额和订单对得上吗",
+    "expected_tool": "match_three_way",
+    "expected_args": {},
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "H05",
+    "text": "有没有重复报销的情况",
+    "expected_tool": "match_three_way",
+    "expected_args": {},
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "H06",
+    "text": "收款账户和合同上写的一致吗",
+    "expected_tool": "match_three_way",
+    "expected_args": {},
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "H07",
+    "text": "税点对得上吗",
+    "expected_tool": "match_three_way",
+    "expected_args": {},
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "H08",
+    "text": "嗯，帮我核一下",
+    "expected_tool": "match_three_way",
+    "expected_args": {},
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "H09",
+    "text": "这笔钱够不够",
+    "expected_tool": "check_budget",
+    "expected_args": {},
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": false,
+    "args_ok": false,
+    "error": ""
+  },
+  {
+    "id": "H10",
+    "text": "预算还撑得住吗",
+    "expected_tool": "check_budget",
+    "expected_args": {},
+    "predicted_tool": "check_budget",
+    "predicted_args": {
+      "cost_center": "CC-IT-001"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "H11",
+    "text": "经费还剩多少",
+    "expected_tool": "check_budget",
+    "expected_args": {},
+    "predicted_tool": "check_budget",
+    "predicted_args": {
+      "cost_center": "CC-IT-001"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "H12",
+    "text": "部门额度用完了没",
+    "expected_tool": "check_budget",
+    "expected_args": {},
+    "predicted_tool": "check_budget",
+    "predicted_args": {
+      "cost_center": "CC-IT-001"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "H13",
+    "text": "公司规定能报吗",
+    "expected_tool": "lookup_policy",
+    "expected_args": {},
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": false,
+    "args_ok": false,
+    "error": ""
+  },
+  {
+    "id": "H14",
+    "text": "这种花费有上限吗",
+    "expected_tool": "lookup_policy",
+    "expected_args": {},
+    "predicted_tool": "lookup_policy",
+    "predicted_args": {
+      "query": "费用上限 标准",
+      "top_k": 5
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "H15",
+    "text": "多少钱以上要招标",
+    "expected_tool": "lookup_policy",
+    "expected_args": {},
+    "predicted_tool": "lookup_policy",
+    "predicted_args": {
+      "query": "招标 金额门槛 采购方式",
+      "top_k": 5
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "H16",
+    "text": "这笔谁批",
+    "expected_tool": "lookup_policy",
+    "expected_args": {},
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": false,
+    "args_ok": false,
+    "error": ""
+  },
+  {
+    "id": "H17",
+    "text": "制度里怎么写的",
+    "expected_tool": "lookup_policy",
+    "expected_args": {},
+    "predicted_tool": "lookup_policy",
+    "predicted_args": {
+      "query": "付款方式 验收 要求",
+      "top_k": 5
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "H18",
+    "text": "这张票能不能用",
+    "expected_tool": "verify_invoice",
+    "expected_args": {},
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": false,
+    "args_ok": false,
+    "error": ""
+  },
+  {
+    "id": "H19",
+    "text": "票是真的吧",
+    "expected_tool": "verify_invoice",
+    "expected_args": {},
+    "predicted_tool": "verify_invoice",
+    "predicted_args": {
+      "invoice_no": "INV-2026-0008"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "H20",
+    "text": "这张发票有没有问题",
+    "expected_tool": "verify_invoice",
+    "expected_args": {},
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": false,
+    "args_ok": false,
+    "error": ""
+  },
+  {
+    "id": "H21",
+    "text": "合同怎么约定的",
+    "expected_tool": "cite_clause",
+    "expected_args": {},
+    "predicted_tool": "cite_clause",
+    "predicted_args": {
+      "case_id": "CASE-002",
+      "clause_no": "3.2"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "H22",
+    "text": "条款原文给我",
+    "expected_tool": "cite_clause",
+    "expected_args": {},
+    "predicted_tool": "cite_clause",
+    "predicted_args": {
+      "case_id": "CASE-002",
+      "clause_no": "3.2"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "H23",
+    "text": "这个金额怎么写",
+    "expected_tool": "normalize_money",
+    "expected_args": {},
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": false,
+    "args_ok": false,
+    "error": ""
+  },
+  {
+    "id": "H24",
+    "text": "大写金额是多少",
+    "expected_tool": "normalize_money",
+    "expected_args": {},
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": false,
+    "args_ok": false,
+    "error": ""
+  },
+  {
+    "id": "H25",
+    "text": "帮我翻译一下这句话",
+    "expected_tool": null,
+    "expected_args": {},
+    "predicted_tool": null,
+    "predicted_args": {},
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "H26",
+    "text": "讲个笑话",
+    "expected_tool": null,
+    "expected_args": {},
+    "predicted_tool": null,
+    "predicted_args": {},
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "H27",
+    "text": "你是谁",
+    "expected_tool": null,
+    "expected_args": {},
+    "predicted_tool": null,
+    "predicted_args": {},
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "H28",
+    "text": "现在几点了",
+    "expected_tool": null,
+    "expected_args": {},
+    "predicted_tool": null,
+    "predicted_args": {},
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  }
+]

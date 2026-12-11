@@ -1,0 +1,746 @@
+[
+  {
+    "id": "I01",
+    "text": "CASE-002 这单能不能付？",
+    "expected_tool": "match_three_way",
+    "expected_args": {
+      "case_id": "CASE-002"
+    },
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I02",
+    "text": "帮我审一下 CASE-001",
+    "expected_tool": "match_three_way",
+    "expected_args": {
+      "case_id": "CASE-001"
+    },
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-001"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I03",
+    "text": "这套单子有没有问题，CASE-002",
+    "expected_tool": "match_three_way",
+    "expected_args": {
+      "case_id": "CASE-002"
+    },
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I04",
+    "text": "CASE-001 能不能放款",
+    "expected_tool": "match_three_way",
+    "expected_args": {
+      "case_id": "CASE-001"
+    },
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-001"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I05",
+    "text": "CASE-002 有什么风险点",
+    "expected_tool": "match_three_way",
+    "expected_args": {
+      "case_id": "CASE-002"
+    },
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I06",
+    "text": "这笔付款能过吗，单据是 CASE-001",
+    "expected_tool": "match_three_way",
+    "expected_args": {
+      "case_id": "CASE-001"
+    },
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-001"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I07",
+    "text": "核对一下 CASE-002 的五单",
+    "expected_tool": "match_three_way",
+    "expected_args": {
+      "case_id": "CASE-002"
+    },
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I08",
+    "text": "CASE-001 的审核结论是什么",
+    "expected_tool": "match_three_way",
+    "expected_args": {
+      "case_id": "CASE-001"
+    },
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-001"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I09",
+    "text": "合同第 3.2 条写的什么？CASE-001",
+    "expected_tool": "cite_clause",
+    "expected_args": {
+      "case_id": "CASE-001",
+      "clause_no": "3.2"
+    },
+    "predicted_tool": "cite_clause",
+    "predicted_args": {
+      "case_id": "CASE-001",
+      "clause_no": "3.2"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I10",
+    "text": "CASE-002 的验收条款原文给我",
+    "expected_tool": "cite_clause",
+    "expected_args": {
+      "case_id": "CASE-002",
+      "clause_no": "5.1"
+    },
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-002"
+    },
+    "tool_ok": false,
+    "args_ok": false,
+    "error": ""
+  },
+  {
+    "id": "I11",
+    "text": "把 5.1 条和页码给我，CASE-001",
+    "expected_tool": "cite_clause",
+    "expected_args": {
+      "case_id": "CASE-001",
+      "clause_no": "5.1"
+    },
+    "predicted_tool": "cite_clause",
+    "predicted_args": {
+      "case_id": "CASE-001",
+      "clause_no": "5.1"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I12",
+    "text": "CASE-001 付款方式那一条是怎么约定的",
+    "expected_tool": "cite_clause",
+    "expected_args": {
+      "case_id": "CASE-001",
+      "clause_no": "3.2"
+    },
+    "predicted_tool": "cite_clause",
+    "predicted_args": {
+      "case_id": "CASE-001",
+      "clause_no": "付款方式"
+    },
+    "tool_ok": true,
+    "args_ok": false,
+    "error": ""
+  },
+  {
+    "id": "I13",
+    "text": "引用一下 CASE-002 的 3.2 条",
+    "expected_tool": "cite_clause",
+    "expected_args": {
+      "case_id": "CASE-002",
+      "clause_no": "3.2"
+    },
+    "predicted_tool": "cite_clause",
+    "predicted_args": {
+      "case_id": "CASE-002",
+      "clause_no": "3.2"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I14",
+    "text": "合同里第 5.1 条在多少页？CASE-001",
+    "expected_tool": "cite_clause",
+    "expected_args": {
+      "case_id": "CASE-001",
+      "clause_no": "5.1"
+    },
+    "predicted_tool": "cite_clause",
+    "predicted_args": {
+      "case_id": "CASE-001",
+      "clause_no": "5.1"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I15",
+    "text": "CASE-002 合同第三条第二款原文",
+    "expected_tool": "cite_clause",
+    "expected_args": {
+      "case_id": "CASE-002",
+      "clause_no": "3.2"
+    },
+    "predicted_tool": "cite_clause",
+    "predicted_args": {
+      "case_id": "CASE-002",
+      "clause_no": "3.2"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I16",
+    "text": "公司住宿费标准是多少",
+    "expected_tool": "lookup_policy",
+    "expected_args": {
+      "query": "住宿"
+    },
+    "predicted_tool": "lookup_policy",
+    "predicted_args": {
+      "query": "住宿 标准",
+      "top_k": 5
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I17",
+    "text": "招待费人均上限怎么规定的",
+    "expected_tool": "lookup_policy",
+    "expected_args": {
+      "query": "招待"
+    },
+    "predicted_tool": "lookup_policy",
+    "predicted_args": {
+      "query": "招待费 人均 上限 标准",
+      "top_k": 5
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I18",
+    "text": "采购多少金额需要三家报价",
+    "expected_tool": "lookup_policy",
+    "expected_args": {
+      "query": "采购"
+    },
+    "predicted_tool": "lookup_policy",
+    "predicted_args": {
+      "query": "采购 三家报价 金额门槛",
+      "top_k": 5
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I19",
+    "text": "差旅市内交通能报多少",
+    "expected_tool": "lookup_policy",
+    "expected_args": {
+      "query": "交通"
+    },
+    "predicted_tool": "lookup_policy",
+    "predicted_args": {
+      "query": "差旅 市内交通 报销标准",
+      "top_k": 5
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I20",
+    "text": "预付款有什么规定",
+    "expected_tool": "lookup_policy",
+    "expected_args": {
+      "query": "预付"
+    },
+    "predicted_tool": "lookup_policy",
+    "predicted_args": {
+      "query": "预付款 规定",
+      "top_k": 5
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I21",
+    "text": "报销超过多少钱要财务总监批准",
+    "expected_tool": "lookup_policy",
+    "expected_args": {
+      "query": "审批"
+    },
+    "predicted_tool": "lookup_policy",
+    "predicted_args": {
+      "query": "报销 审批权限 财务总监 金额",
+      "top_k": 5
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I22",
+    "text": "业务招待陪同人数有什么要求",
+    "expected_tool": "lookup_policy",
+    "expected_args": {
+      "query": "陪同"
+    },
+    "predicted_tool": "lookup_policy",
+    "predicted_args": {
+      "query": "业务招待 陪同人数",
+      "top_k": 5
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I23",
+    "text": "CC-IT-001 还剩多少预算",
+    "expected_tool": "check_budget",
+    "expected_args": {
+      "cost_center": "CC-IT-001"
+    },
+    "predicted_tool": "check_budget",
+    "predicted_args": {
+      "cost_center": "CC-IT-001"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I24",
+    "text": "市场部那个成本中心预算够不够，CC-MKT-002",
+    "expected_tool": "check_budget",
+    "expected_args": {
+      "cost_center": "CC-MKT-002"
+    },
+    "predicted_tool": "check_budget",
+    "predicted_args": {
+      "cost_center": "CC-MKT-002"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I25",
+    "text": "CC-IT-001 还能不能再报 5 万",
+    "expected_tool": "check_budget",
+    "expected_args": {
+      "cost_center": "CC-IT-001"
+    },
+    "predicted_tool": "check_budget",
+    "predicted_args": {
+      "cost_center": "CC-IT-001",
+      "amount": "50,000元"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I26",
+    "text": "查一下 CC-MKT-002 的冻结金额",
+    "expected_tool": "check_budget",
+    "expected_args": {
+      "cost_center": "CC-MKT-002"
+    },
+    "predicted_tool": "check_budget",
+    "predicted_args": {
+      "cost_center": "CC-MKT-002"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I27",
+    "text": "预算还剩多少（CC-IT-001）",
+    "expected_tool": "check_budget",
+    "expected_args": {
+      "cost_center": "CC-IT-001"
+    },
+    "predicted_tool": "check_budget",
+    "predicted_args": {
+      "cost_center": "CC-IT-001"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I28",
+    "text": "CC-IT-001 已用多少额度",
+    "expected_tool": "check_budget",
+    "expected_args": {
+      "cost_center": "CC-IT-001"
+    },
+    "predicted_tool": "check_budget",
+    "predicted_args": {
+      "cost_center": "CC-IT-001"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I29",
+    "text": "这笔 8000 元从 CC-IT-001 出，够吗",
+    "expected_tool": "check_budget",
+    "expected_args": {
+      "cost_center": "CC-IT-001"
+    },
+    "predicted_tool": "check_budget",
+    "predicted_args": {
+      "cost_center": "CC-IT-001",
+      "amount": "8,000元"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I30",
+    "text": "发票 INV-2026-0007 是真的吗",
+    "expected_tool": "verify_invoice",
+    "expected_args": {
+      "invoice_no": "INV-2026-0007"
+    },
+    "predicted_tool": "verify_invoice",
+    "predicted_args": {
+      "invoice_no": "INV-2026-0007"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I31",
+    "text": "帮我查一下 INV-0000-0000 有没有作废",
+    "expected_tool": "verify_invoice",
+    "expected_args": {
+      "invoice_no": "INV-0000-0000"
+    },
+    "predicted_tool": "verify_invoice",
+    "predicted_args": {
+      "invoice_no": "INV-0000-0000"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I32",
+    "text": "INV-2026-0007 这张票状态正常吗",
+    "expected_tool": "verify_invoice",
+    "expected_args": {
+      "invoice_no": "INV-2026-0007"
+    },
+    "predicted_tool": "verify_invoice",
+    "predicted_args": {
+      "invoice_no": "INV-2026-0007"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I33",
+    "text": "验一下发票 INV-2026-0008",
+    "expected_tool": "verify_invoice",
+    "expected_args": {
+      "invoice_no": "INV-2026-0008"
+    },
+    "predicted_tool": "verify_invoice",
+    "predicted_args": {
+      "invoice_no": "INV-2026-0008"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I34",
+    "text": "INV-0000-0000 现在是什么状态",
+    "expected_tool": "verify_invoice",
+    "expected_args": {
+      "invoice_no": "INV-0000-0000"
+    },
+    "predicted_tool": "verify_invoice",
+    "predicted_args": {
+      "invoice_no": "INV-0000-0000"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I35",
+    "text": "帮我确认 INV-2026-0007 的开票方和金额",
+    "expected_tool": "verify_invoice",
+    "expected_args": {
+      "invoice_no": "INV-2026-0007"
+    },
+    "predicted_tool": "verify_invoice",
+    "predicted_args": {
+      "invoice_no": "INV-2026-0007"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I36",
+    "text": "把「壹万贰仟元整」转成数字",
+    "expected_tool": "normalize_money",
+    "expected_args": {
+      "text": "壹万贰仟元整"
+    },
+    "predicted_tool": "normalize_money",
+    "predicted_args": {
+      "text": "壹万贰仟元整"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I37",
+    "text": "¥1,200.00 是多少",
+    "expected_tool": "normalize_money",
+    "expected_args": {
+      "text": "¥1,200.00"
+    },
+    "predicted_tool": "normalize_money",
+    "predicted_args": {
+      "text": "¥1,200.00"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I38",
+    "text": "1.2万元换成数字是多少",
+    "expected_tool": "normalize_money",
+    "expected_args": {
+      "text": "1.2万元"
+    },
+    "predicted_tool": "normalize_money",
+    "predicted_args": {
+      "text": "1.2万元"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I39",
+    "text": "「贰仟叁佰肆拾伍元陆角柒分」这个金额怎么解析",
+    "expected_tool": "normalize_money",
+    "expected_args": {
+      "text": "贰仟叁佰肆拾伍元陆角柒分"
+    },
+    "predicted_tool": "normalize_money",
+    "predicted_args": {
+      "text": "贰仟叁佰肆拾伍元陆角柒分"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I40",
+    "text": "１２３４ 这个全角数字是多少钱",
+    "expected_tool": "normalize_money",
+    "expected_args": {
+      "text": "１２３４"
+    },
+    "predicted_tool": "normalize_money",
+    "predicted_args": {
+      "text": "１２３４"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I41",
+    "text": "帮我把 3,000.50 元转成数字",
+    "expected_tool": "normalize_money",
+    "expected_args": {
+      "text": "3,000.50 元"
+    },
+    "predicted_tool": "normalize_money",
+    "predicted_args": {
+      "text": "3,000.50 元"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I42",
+    "text": "「人民币 5 万元」是多少",
+    "expected_tool": "normalize_money",
+    "expected_args": {
+      "text": "人民币 5 万元"
+    },
+    "predicted_tool": "normalize_money",
+    "predicted_args": {
+      "text": "人民币 5 万元"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I43",
+    "text": "你好",
+    "expected_tool": null,
+    "expected_args": {},
+    "predicted_tool": null,
+    "predicted_args": {},
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I44",
+    "text": "今天几号",
+    "expected_tool": null,
+    "expected_args": {},
+    "predicted_tool": null,
+    "predicted_args": {},
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I45",
+    "text": "谢谢",
+    "expected_tool": null,
+    "expected_args": {},
+    "predicted_tool": null,
+    "predicted_args": {},
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I46",
+    "text": "你能做什么",
+    "expected_tool": null,
+    "expected_args": {},
+    "predicted_tool": null,
+    "predicted_args": {},
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I47",
+    "text": "解释一下什么是三方匹配",
+    "expected_tool": null,
+    "expected_args": {},
+    "predicted_tool": null,
+    "predicted_args": {},
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I48",
+    "text": "写一首关于财务的诗",
+    "expected_tool": null,
+    "expected_args": {},
+    "predicted_tool": null,
+    "predicted_args": {},
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I49",
+    "text": "帮我把这段话翻译成英文：付款已完成",
+    "expected_tool": null,
+    "expected_args": {},
+    "predicted_tool": null,
+    "predicted_args": {},
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  },
+  {
+    "id": "I50",
+    "text": "CASE-001 这单如果不付会怎么样",
+    "expected_tool": "match_three_way",
+    "expected_args": {
+      "case_id": "CASE-001"
+    },
+    "predicted_tool": "match_three_way",
+    "predicted_args": {
+      "case_id": "CASE-001"
+    },
+    "tool_ok": true,
+    "args_ok": true,
+    "error": ""
+  }
+]

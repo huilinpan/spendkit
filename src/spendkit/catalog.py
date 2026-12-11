@@ -25,6 +25,18 @@ from .tools import (
     tool_verify_invoice,
 )
 
+# ---------------------------------------------------------------- v0：不写描述（空白基线）
+
+DESCRIPTIONS_V0: dict[str, str] = {
+    "match_three_way": "",
+    "cite_clause": "",
+    "lookup_policy": "",
+    "check_budget": "",
+    "verify_invoice": "",
+    "normalize_money": "",
+}
+
+
 # ---------------------------------------------------------------- v1：名词解释
 
 
@@ -231,10 +243,10 @@ def _build_prompt(case_id: str) -> str:
 
 
 def build_registry(version: str = "v2") -> Registry:
-    """version 只能是 v1 / v2；v1 用于评测对照。"""
-    if version not in {"v1", "v2"}:
-        raise ValueError("version 只能是 v1 或 v2")
-    descriptions = DESCRIPTIONS_V1 if version == "v1" else DESCRIPTIONS_V2
+    """version ∈ {v0 无描述, v1 名词解释, v2 使用说明}；用于描述评测的三档对照。"""
+    if version not in {"v0", "v1", "v2"}:
+        raise ValueError("version 只能是 v0 / v1 / v2")
+    descriptions = {"v0": DESCRIPTIONS_V0, "v1": DESCRIPTIONS_V1, "v2": DESCRIPTIONS_V2}[version]
 
     reg = Registry()
     for name, spec in TOOL_SPECS.items():
