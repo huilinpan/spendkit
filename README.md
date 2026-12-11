@@ -2,9 +2,9 @@
 
 **把「支出合规审核」发布成一个标准 MCP Server：6 个只读工具，任何 MCP 客户端都能接。**
 
+[![CI](https://github.com/huilinpan/spendkit/actions/workflows/ci.yml/badge.svg)](https://github.com/huilinpan/spendkit/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.12-blue)]()
 [![deps](https://img.shields.io/badge/dependencies-0-brightgreen)]()
-[![tests](https://img.shields.io/badge/tests-98%20passed-brightgreen)]()
 [![MCP](https://img.shields.io/badge/MCP-2025--06--18-purple)]()
 
 ---
